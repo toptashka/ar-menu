@@ -5,6 +5,16 @@ window.isCutMode = false;
 document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const dishFromUrl = urlParams.get('dish');
+  const is3DOnlyMode = urlParams.get('mode') === '3d';
+
+  if (is3DOnlyMode) {
+    const viewer = document.getElementById('dish-viewer');
+    const arBtn = document.getElementById('ar-button');
+    const fallbackBtn = document.getElementById('ar-fallback-btn');
+    if (viewer) viewer.removeAttribute('ar');
+    if (arBtn) arBtn.style.display = 'none';
+    if (fallbackBtn) fallbackBtn.style.display = 'none';
+  }
 
   try {
     const apiRes = await fetch('/api/dishes', { cache: 'no-store' });
@@ -33,7 +43,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   selectDish(window.currentDishId);
   initSwipeGesture();
-  initARFallback();
+  if (!is3DOnlyMode) {
+    initARFallback();
+  }
 });
 
 function renderDishSelector(keys) {

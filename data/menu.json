@@ -1,13 +1,14 @@
 {
   "burger": {
     "name": "Бургер",
-    "calories": 540,
+    "calories": 500,
     "protein": 26.0,
     "fat": 28.0,
     "carbs": 42.0,
     "composition": "Булочка бриошь, рубленая котлета из мраморной говядины, сыр чеддер, маринованные огурцы, красный лук, фирменный томатный соус.",
     "model_whole": "./dish.glb",
-    "model_cut": "./dish.glb"
+    "model_cut": "./dish.glb",
+    "version": 3
   },
   "donut": {
     "name": "Пончик",
@@ -17,7 +18,8 @@
     "carbs": 36.0,
     "composition": "Воздушное дрожжевое тесто, клубничная глазурь на основе белого шоколада, разноцветная кондитерская посыпка.",
     "model_whole": "./models/Donut.glb",
-    "model_cut": "./models/Donut.glb"
+    "model_cut": "./models/Donut.glb",
+    "version": 1
   },
   "icecream": {
     "name": "Мороженое",
@@ -27,7 +29,8 @@
     "carbs": 25.0,
     "composition": "Натуральные сливки 33%, цельное молоко, стручковая ваниль, хрустящий вафельный рожок, карамельный топпинг.",
     "model_whole": "./models/IceCream.glb",
-    "model_cut": "./models/IceCream.glb"
+    "model_cut": "./models/IceCream.glb",
+    "version": 1
   },
   "pancakes": {
     "name": "Блинчики",
@@ -37,16 +40,7 @@
     "carbs": 55.0,
     "composition": "Пшеничная мука высшего сорта, фермерское молоко, яйца, сливочное масло, натуральный кленовый сироп и свежие ягоды.",
     "model_whole": "./models/Pancakes.glb",
-    "model_cut": "./models/Pancakes.glb"
-  },
-  "test": {
-    "name": "test",
-    "calories": 2,
-    "protein": 2.0,
-    "fat": 2.0,
-    "carbs": 2.0,
-    "composition": "testt",
-    "model_whole": "./models/test.glb",
-    "model_cut": "./models/test.glb"
+    "model_cut": "./models/Pancakes.glb",
+    "version": 1
   }
 }

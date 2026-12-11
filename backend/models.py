@@ -15,10 +15,12 @@ class Dish(Base):
     composition = Column(Text, nullable=False)
     model_whole = Column(String(255), nullable=False)
     model_cut = Column(String(255), nullable=True)
+    version = Column(Integer, nullable=False, default=1, server_default="1")
 
     __table_args__ = (
         CheckConstraint("calories >= 0", name="check_calories_positive"),
         CheckConstraint("protein >= 0", name="check_protein_positive"),
         CheckConstraint("fat >= 0", name="check_fat_positive"),
         CheckConstraint("carbs >= 0", name="check_carbs_positive"),
+        CheckConstraint("version >= 1", name="check_version_positive"),
     )

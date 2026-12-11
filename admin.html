@@ -22,7 +22,7 @@
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     }
     h1 { margin: 0 0 24px; font-size: 22px; font-weight: 700; }
-    
+
     .nav-tabs {
       display: flex;
       gap: 10px;
@@ -41,15 +41,33 @@
       border-radius: 8px;
     }
     .nav-tab.active { background: #f2f2f7; color: #1c1c1e; }
-    
+
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      background: #fff6e5;
+      border: 1px solid #ffd591;
+      color: #874d00;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .edit-banner.visible { display: flex; }
+
     .form-group { margin-bottom: 18px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #3a3a3c; }
     .req { color: #d70015; margin-left: 2px; }
+    .field-hint { display: block; margin-top: 5px; font-size: 12px; color: #6c6c70; }
     .input-wrapper { position: relative; display: flex; align-items: center; }
     input[type="text"], input[type="password"], input[type="number"], textarea {
       width: 100%; padding: 10px 12px; border: 1px solid #d1d1d6; border-radius: 8px; font-size: 14px; background: #fff;
     }
+    input[readonly] { background: #f2f2f7; color: #6c6c70; cursor: not-allowed; }
     input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:focus, textarea:focus {
       outline: none; border-color: #007aff;
     }
@@ -57,28 +75,31 @@
     .eye-btn svg { width: 20px; height: 20px; stroke: #8e8e93; }
     textarea { resize: vertical; min-height: 80px; }
     input[type="file"] { width: 100%; padding: 8px; background: #f2f2f7; border-radius: 8px; font-size: 13px; border: 1px dashed #c7c7cc; }
-    
+
     .btn-main { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #007aff; color: #ffffff; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; text-align: center; text-decoration: none; }
     .btn-main:active { background: #0056b3; }
     .btn-small { padding: 6px 12px; font-size: 13px; background: #007aff; border-radius: 6px; color: white; text-decoration: none; display: inline-block; border: none; cursor: pointer; }
+    .btn-edit { background: #ff9500; }
+    .btn-secondary { background: #8e8e93; }
     .btn-danger { background: #ff3b30; }
-    
-    .status-box { margin-top: 20px; padding: 14px; border-radius: 8px; display: none; font-size: 14px; line-height: 1.4; }
+
+    .status-box { margin-top: 20px; padding: 14px; border-radius: 8px; display: none; font-size: 14px; line-height: 1.45; }
     .status-box.success { display: block; background: #eaf7ec; color: #1b6e38; border: 1px solid #c8e6c9; }
     .status-box.error { display: block; background: #fdf2f2; color: #b71c1c; border: 1px solid #ffcdd2; }
-    
+    .status-box.conflict { display: block; background: #fff4e5; color: #8c4a00; border: 1px solid #ffcc80; }
+
     .qr-preview { margin-top: 14px; text-align: center; }
     .qr-preview img { max-width: 180px; border-radius: 10px; border: 1px solid #e5e5ea; padding: 8px; background: #fff; }
-    
+
     #admin-workspace { display: none; }
     .workspace-view { display: none; }
     .workspace-view.active { display: block; }
-    
+
     .catalog-list { display: flex; flex-direction: column; gap: 12px; }
-    .catalog-item { background: #f2f2f7; padding: 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .catalog-item { background: #f2f2f7; padding: 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .catalog-item-info strong { display: block; font-size: 16px; margin-bottom: 4px; }
     .catalog-item-info span { font-size: 13px; color: #6c6c70; }
-    .catalog-item-actions { display: flex; gap: 8px; }
+    .catalog-item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -111,13 +132,19 @@
   <!-- Рабочая зона -->
   <div id="admin-workspace" class="card">
     <div class="nav-tabs">
-      <button class="nav-tab active" onclick="switchTab('import')">Импорт блюда</button>
-      <button class="nav-tab" onclick="switchTab('catalog'); loadCatalog();">Каталог блюд</button>
+      <button type="button" class="nav-tab active" data-tab="import" onclick="switchTab('import')">Импорт / Редактирование</button>
+      <button type="button" class="nav-tab" data-tab="catalog" onclick="switchTab('catalog'); loadCatalog();">Каталог блюд</button>
     </div>
 
-    <!-- Вкладка Импорт -->
+    <!-- Вкладка Импорт / Редактирование -->
     <div id="tab-import" class="workspace-view active">
+      <div id="edit-mode-banner" class="edit-banner">
+        <span id="edit-mode-text"></span>
+        <button type="button" class="btn-small btn-secondary" onclick="resetToCreateMode()">Отменить / Новое блюдо</button>
+      </div>
+
       <form id="upload-form">
+        <input type="hidden" id="dish-expected-version" value="">
         <div class="form-group">
           <label>Код блюда для URL (slug) <span class="req">*</span></label>
           <input type="text" id="dish-slug" name="slug" placeholder="например: burger" required>
@@ -137,14 +164,15 @@
           <textarea id="dish-composition" name="composition" maxlength="600" placeholder="Ингредиенты..." required></textarea>
         </div>
         <div class="form-group">
-          <label>Основная 3D-модель (.glb) <span class="req">*</span></label>
+          <label>Основная 3D-модель (.glb) <span id="whole-req-star" class="req">*</span></label>
           <input type="file" id="file-whole" name="file_whole" accept=".glb" required>
+          <span id="file-whole-hint" class="field-hint" style="display:none;">Оставьте пустым, чтобы сохранить текущую 3D-модель.</span>
         </div>
         <div class="form-group">
           <label>3D-модель в разрезе (.glb, опционально)</label>
           <input type="file" id="file-cut" name="file_cut" accept=".glb">
         </div>
-        <button type="submit" class="btn-main">Сохранить блюдо</button>
+        <button type="submit" id="submit-dish-btn" class="btn-main">Сохранить блюдо</button>
       </form>
       <div id="upload-status" class="status-box"></div>
     </div>
@@ -160,7 +188,17 @@
 
   <script>
     let currentAuthToken = '';
+    let catalogCache = {};
     const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function togglePasswordVisibility(inputId) {
       const input = document.getElementById(inputId);
@@ -168,14 +206,91 @@
     }
 
     function switchTab(tabId) {
-      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === tabId);
+      });
       document.querySelectorAll('.workspace-view').forEach(v => v.classList.remove('active'));
-      event.target.classList.add('active');
       document.getElementById('tab-' + tabId).classList.add('active');
       document.getElementById('upload-status').style.display = '';
       document.getElementById('upload-status').className = 'status-box';
       document.getElementById('catalog-status').style.display = '';
       document.getElementById('catalog-status').className = 'status-box';
+    }
+
+    function applyEditMode(slug, dish) {
+      const ver = dish.version ?? 1;
+      document.getElementById('dish-expected-version').value = String(ver);
+
+      const slugInput = document.getElementById('dish-slug');
+      slugInput.value = slug;
+      slugInput.readOnly = true;
+
+      document.getElementById('dish-name').value = dish.name ?? '';
+      document.getElementById('dish-calories').value = dish.calories ?? 0;
+      document.getElementById('dish-protein').value = dish.protein ?? 0;
+      document.getElementById('dish-fat').value = dish.fat ?? 0;
+      document.getElementById('dish-carbs').value = dish.carbs ?? 0;
+      document.getElementById('dish-composition').value = dish.composition ?? '';
+      document.getElementById('file-whole').value = '';
+      document.getElementById('file-cut').value = '';
+      document.getElementById('file-whole').required = false;
+      document.getElementById('whole-req-star').style.display = 'none';
+      document.getElementById('file-whole-hint').style.display = 'block';
+
+      document.getElementById('edit-mode-text').innerText =
+        `Редактирование карточки «${slug}» (загружена версия v${ver})`;
+      document.getElementById('edit-mode-banner').classList.add('visible');
+      document.getElementById('submit-dish-btn').innerText =
+        `Сохранить изменения (v${ver} → v${ver + 1})`;
+    }
+
+    function resetToCreateMode() {
+      document.getElementById('upload-form').reset();
+      document.getElementById('dish-expected-version').value = '';
+      document.getElementById('dish-slug').readOnly = false;
+      document.getElementById('file-whole').required = true;
+      document.getElementById('whole-req-star').style.display = 'inline';
+      document.getElementById('file-whole-hint').style.display = 'none';
+      document.getElementById('edit-mode-banner').classList.remove('visible');
+      document.getElementById('submit-dish-btn').innerText = 'Сохранить блюдо';
+      const statusBox = document.getElementById('upload-status');
+      statusBox.style.display = '';
+      statusBox.className = 'status-box';
+    }
+
+    async function startEditDish(slug) {
+      switchTab('import');
+      try {
+        const res = await fetch(`/api/dishes/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Не удалось загрузить актуальные данные блюда');
+        const dish = await res.json();
+        applyEditMode(slug, dish);
+      } catch (err) {
+        if (catalogCache[slug]) {
+          applyEditMode(slug, catalogCache[slug]);
+        } else {
+          showError(document.getElementById('upload-status'), err.message);
+        }
+      }
+    }
+
+    async function reloadDishAfterConflict(slug) {
+      const statusBox = document.getElementById('upload-status');
+      try {
+        const res = await fetch(`/api/dishes/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+        if (res.status === 404) {
+          resetToCreateMode();
+          showError(statusBox, `Карточка «${slug}» была удалена другим администратором.`);
+          return;
+        }
+        if (!res.ok) throw new Error('Не удалось получить актуальную версию с сервера');
+        const dish = await res.json();
+        applyEditMode(slug, dish);
+        statusBox.className = 'status-box success';
+        statusBox.innerText = `Загружена актуальная версия v${dish.version}. Проверьте поля и при необходимости повторите сохранение.`;
+      } catch (err) {
+        showError(statusBox, err.message);
+      }
     }
 
     // Авторизация
@@ -206,7 +321,7 @@
       }
     });
 
-    // Загрузка блюда
+    // Загрузка / обновление блюда с оптимистичной блокировкой
     document.getElementById('upload-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const statusBox = document.getElementById('upload-status');
@@ -216,34 +331,77 @@
       const slug = document.getElementById('dish-slug').value.trim();
       const name = document.getElementById('dish-name').value.trim();
       const composition = document.getElementById('dish-composition').value.trim();
+      const expectedVersion = document.getElementById('dish-expected-version').value.trim();
+      const isEditMode = expectedVersion !== '';
       const fileWhole = document.getElementById('file-whole').files[0];
       const fileCut = document.getElementById('file-cut').files[0];
 
       if (!slug || !/^[a-z0-9_-]{2,50}$/.test(slug)) return showError(statusBox, 'Ошибка: Код блюда (slug) содержит недопустимые символы (используйте латиницу, дефис, подчеркивание).');
       if (!name || name.length < 2) return showError(statusBox, 'Ошибка: Название блюда не может быть пустым.');
       if (!composition || composition.length < 5) return showError(statusBox, 'Ошибка: Состав должен быть не менее 5 символов.');
-      if (!fileWhole || !fileWhole.name.toLowerCase().endsWith('.glb')) return showError(statusBox, 'Ошибка: Основная модель должна быть формата .glb.');
-      if (fileWhole.size > MAX_FILE_SIZE) return showError(statusBox, 'Ошибка: Файл слишком большой (>5 МБ).');
+      if (!isEditMode && !fileWhole) return showError(statusBox, 'Ошибка: Для нового блюда необходимо выбрать основную 3D-модель (.glb).');
+      if (fileWhole && !fileWhole.name.toLowerCase().endsWith('.glb')) return showError(statusBox, 'Ошибка: Основная модель должна быть формата .glb.');
+      if (fileWhole && fileWhole.size > MAX_FILE_SIZE) return showError(statusBox, 'Ошибка: Файл слишком большой (>5 МБ).');
       if (fileCut && (!fileCut.name.toLowerCase().endsWith('.glb') || fileCut.size > MAX_FILE_SIZE)) return showError(statusBox, 'Ошибка: Модель в разрезе недопустимого формата или размера.');
 
       const formData = new FormData(e.target);
-      formData.set('slug', slug); formData.set('name', name); formData.set('composition', composition);
+      formData.set('slug', slug);
+      formData.set('name', name);
+      formData.set('composition', composition);
       formData.append('admin_token', currentAuthToken);
+
+      if (isEditMode) {
+        formData.set('expected_version', expectedVersion);
+      } else {
+        formData.delete('expected_version');
+      }
+      if (!fileWhole) formData.delete('file_whole');
+      if (!fileCut) formData.delete('file_cut');
 
       try {
         const res = await fetch('/api/dishes', { method: 'POST', body: formData });
         const data = await res.json();
+
+        if (res.status === 409) {
+          statusBox.className = 'status-box conflict';
+          statusBox.innerHTML = `
+            <strong>Конфликт одновременного редактирования (409 Conflict)</strong><br>
+            ${escapeHtml(data.detail || 'Карточка была изменена другим администратором.')}<br>
+            <button type="button" class="btn-small btn-edit" style="margin-top: 10px;" onclick="reloadDishAfterConflict('${escapeHtml(slug)}')">
+              Загрузить актуальную версию
+            </button>
+          `;
+          return;
+        }
+
         if (!res.ok) throw new Error(data.detail || 'Ошибка сохранения БД');
 
         const dishUrl = `${window.location.origin}/?dish=${data.slug}`;
         const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(dishUrl)}`;
 
+        if (isEditMode) {
+          applyEditMode(data.slug, {
+            name: name,
+            calories: Number(document.getElementById('dish-calories').value),
+            protein: Number(document.getElementById('dish-protein').value),
+            fat: Number(document.getElementById('dish-fat').value),
+            carbs: Number(document.getElementById('dish-carbs').value),
+            composition: composition,
+            version: data.version
+          });
+        } else {
+          resetToCreateMode();
+        }
+
         statusBox.className = 'status-box success';
         statusBox.innerHTML = `
-          <strong>Успех!</strong><br><a href="${dishUrl}" target="_blank">${dishUrl}</a>
-          <div class="qr-preview"><img src="${qrApiUrl}"><br><a href="${qrApiUrl}" download="qr-${data.slug}.png" class="btn-main" style="display:inline-block; width:auto; padding: 6px 12px; margin-top: 10px;">Скачать QR-код</a></div>
+          <strong>Успех! Сохранена версия v${data.version}</strong><br>
+          <a href="${dishUrl}" target="_blank">${dishUrl}</a>
+          <div class="qr-preview">
+            <img src="${qrApiUrl}"><br>
+            <a href="${qrApiUrl}" download="qr-${data.slug}.png" class="btn-main" style="display:inline-block; width:auto; padding: 6px 12px; margin-top: 10px;">Скачать QR-код</a>
+          </div>
         `;
-        document.getElementById('upload-form').reset();
       } catch (err) {
         showError(statusBox, err.message);
       }
@@ -254,24 +412,27 @@
       const list = document.getElementById('catalog-list');
       list.innerHTML = 'Загрузка...';
       try {
-        const res = await fetch('/api/dishes');
+        const res = await fetch('/api/dishes', { cache: 'no-store' });
         const data = await res.json();
+        catalogCache = data;
         list.innerHTML = '';
         Object.keys(data).forEach(slug => {
           const dish = data[slug];
           const dishUrl = `${window.location.origin}/?dish=${slug}`;
           const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(dishUrl)}`;
-          
+          const safeSlug = escapeHtml(slug);
+
           list.innerHTML += `
             <div class="catalog-item">
               <div class="catalog-item-info">
-                <strong>${dish.name}</strong>
-                <span>Код: ${slug} | ${dish.calories} ккал</span>
+                <strong>${escapeHtml(dish.name)}</strong>
+                <span>Код: ${safeSlug} | ${dish.calories} ккал | версия v${dish.version ?? 1}</span>
               </div>
               <div class="catalog-item-actions">
+                <button type="button" class="btn-small btn-edit" onclick="startEditDish('${safeSlug}')">Редактировать</button>
                 <a href="${dishUrl}" target="_blank" class="btn-small" style="background:#34c759">Открыть</a>
-                <a href="${qrApiUrl}" target="_blank" download="qr-${slug}.png" class="btn-small" style="background:#007aff">QR-код</a>
-                <button class="btn-small btn-danger" onclick="deleteDish('${slug}')">Удалить</button>
+                <a href="${qrApiUrl}" target="_blank" download="qr-${safeSlug}.png" class="btn-small" style="background:#007aff">QR-код</a>
+                <button type="button" class="btn-small btn-danger" onclick="deleteDish('${safeSlug}')">Удалить</button>
               </div>
             </div>
           `;
@@ -285,15 +446,18 @@
     async function deleteDish(slug) {
       if (!confirm(`Точно удалить блюдо "${slug}"?`)) return;
       const statusBox = document.getElementById('catalog-status');
-      
+
       try {
-        const res = await fetch(`/api/dishes/${slug}`, {
+        const res = await fetch(`/api/dishes/${encodeURIComponent(slug)}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${currentAuthToken}` }
         });
         if (!res.ok) {
           const data = await res.json();
           throw new Error(data.detail || 'Ошибка удаления');
+        }
+        if (document.getElementById('dish-slug').value.trim() === slug && document.getElementById('dish-expected-version').value !== '') {
+          resetToCreateMode();
         }
         statusBox.className = 'status-box success';
         statusBox.innerText = `Блюдо ${slug} удалено.`;
